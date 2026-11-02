@@ -1,0 +1,330 @@
+---
+interface Props {
+  maxVisible?: number;
+  label?: string;
+  class?: string;
+}
+
+const { maxVisible = 2, label = "Projects carousel", class: extraClass = "" } = Astro.props;
+const clampedMaxVisible = Math.min(Math.max(Math.round(maxVisible), 1), 6);
+const visibleGapSubtractions = Array.from({ length: clampedMaxVisible - 1 }, () => " - var(--gap)").join("");
+const tileWidth = `calc((100%${visibleGapSubtractions}) / ${clampedMaxVisible})`;
+---
+
+<section
+  class:list={["project-wrapper", extraClass]}
+  style={`--project-tile-width: ${tileWidth}`}
+  aria-label={label}
+  data-project-max-visible={clampedMaxVisible}
+  data-project-wrapper
+>
+  <div class="project-wrapper__header">
+    <p class="project-wrapper__eyebrow">Selected work</p>
+  </div>
+
+  <div class="project-wrapper__stage">
+    <button class="project-wrapper__button project-wrapper__button--prev" type="button" data-project-prev aria-label="Previous projects">
+      &larr;
+    </button>
+    <div class="project-wrapper__viewport" data-project-viewport>
+      <div class="project-wrapper__track" data-project-track>
+        <slot />
+      </div>
+    </div>
+    <button class="project-wrapper__button project-wrapper__button--next" type="button" data-project-next aria-label="Next projects">
+      &rarr;
+    </button>
+  </div>
+
+  <div class="project-wrapper__dots" data-project-dots aria-label="Project carousel position"></div>
+</section>
+
+<script>
+  const wrappers = document.querySelectorAll("[data-project-wrapper]");
+
+  wrappers.forEach((wrapper) => {
+    const viewport = wrapper.querySelector("[data-project-viewport]");
+    const track = wrapper.querySelector("[data-project-track]");
+    const prevButton = wrapper.querySelector("[data-project-prev]") as HTMLButtonElement | null;
+    const nextButton = wrapper.querySelector("[data-project-next]") as HTMLButtonElement | null;
+    const currentLabel = wrapper.querySelector("[data-project-current]");
+    const totalLabel = wrapper.querySelector("[data-project-total]");
+    const dots = wrapper.querySelector("[data-project-dots]");
+
+    if (!viewport || !track || !prevButton || !nextButton || !currentLabel || !totalLabel || !dots) {
+      return;
+    }
+
+    const tiles = Array.from(track.children);
+    let activeIndex = 0;
+    let maxStartIndex = 0;
+
+    const getVisibleCount = () => {
+      if (!tiles.length) {
+        return 1;
+      }
+
+      const configuredMax = Number.parseInt(wrapper.getAttribute("data-project-max-visible") || "1", 10);
+
+      if (window.matchMedia("(max-width: 600px)").matches) {
+        return 1;
+      }
+
+      if (window.matchMedia("(max-width: 900px)").matches) {
+        return Math.min(2, tiles.length);
+      }
+
+      return Math.max(1, Math.min(configuredMax, tiles.length));
+    };
+
+    const renderDots = () => {
+      const visibleCount = getVisibleCount();
+      maxStartIndex = Math.max(tiles.length - visibleCount, 0);
+
+      dots.replaceChildren(
+        ...Array.from({ length: maxStartIndex + 1 }, (_, index) => {
+          const dot = document.createElement("button");
+          dot.className = "project-wrapper__dot";
+          dot.type = "button";
+          dot.setAttribute("aria-label", `Go to project set ${index + 1}`);
+          dot.addEventListener("click", () => scrollToTile(index));
+          return dot;
+        }),
+      );
+    };
+
+    const scrollToTile = (index: number) => {
+      if (!tiles.length) {
+        return;
+      }
+
+      activeIndex = Math.max(0, Math.min(index, maxStartIndex));
+      tiles[activeIndex].scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
+      updateState();
+    };
+
+    const updateState = () => {
+      const visibleCount = getVisibleCount();
+      maxStartIndex = Math.max(tiles.length - visibleCount, 0);
+      const viewportLeft = viewport.getBoundingClientRect().left;
+
+      activeIndex = tiles.reduce((closestIndex, tile, index) => {
+        if (index > maxStartIndex) {
+          return closestIndex;
+        }
+
+        const currentDistance = Math.abs(tile.getBoundingClientRect().left - viewportLeft);
+        const closestDistance = Math.abs(tiles[closestIndex].getBoundingClientRect().left - viewportLeft);
+        return currentDistance < closestDistance ? index : closestIndex;
+      }, 0);
+
+      const visibleStart = activeIndex + 1;
+      const visibleEnd = Math.min(activeIndex + visibleCount, tiles.length);
+      currentLabel.textContent = visibleStart === visibleEnd ? String(visibleStart) : `${visibleStart}-${visibleEnd}`;
+      totalLabel.textContent = String(tiles.length);
+      (prevButton as HTMLButtonElement).disabled = activeIndex === 0;
+      (nextButton as HTMLButtonElement).disabled = activeIndex === maxStartIndex;
+
+      tiles.forEach((tile, index) => {
+        const isVisible = index >= activeIndex && index < activeIndex + visibleCount;
+        tile.classList.toggle("is-active", isVisible);
+        tile.setAttribute("aria-current", isVisible ? "true" : "false");
+      });
+
+      Array.from(dots.children).forEach((dot, index) => {
+        dot.classList.toggle("is-active", index === activeIndex);
+        dot.setAttribute("aria-current", index === activeIndex ? "true" : "false");
+      });
+    };
+
+    tiles.forEach((tile, index) => {
+      tile.setAttribute("tabindex", "0");
+      tile.addEventListener("click", (event) => {
+        if (index < activeIndex || index > activeIndex + getVisibleCount() - 1) {
+          event.preventDefault();
+          scrollToTile(index);
+        }
+      });
+      tile.addEventListener("keydown", (event) => {
+        const keyboardEvent = event as KeyboardEvent;
+
+        if ((keyboardEvent.key === "Enter" || keyboardEvent.key === " ") && (index < activeIndex || index > activeIndex + getVisibleCount() - 1)) {
+          event.preventDefault();
+          scrollToTile(index);
+        }
+      });
+    });
+
+    prevButton.addEventListener("click", () => scrollToTile(activeIndex - 1));
+    nextButton.addEventListener("click", () => scrollToTile(activeIndex + 1));
+    viewport.addEventListener("scroll", () => requestAnimationFrame(updateState), { passive: true });
+    window.addEventListener("resize", () => {
+      renderDots();
+      updateState();
+    });
+
+    renderDots();
+    updateState();
+  });
+</script>
+
+<style is:global>
+  .project-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.8rem;
+    overflow: visible;
+  }
+
+  .project-wrapper__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .project-wrapper__eyebrow {
+    margin: 0;
+    color: var(--color-carousel-muted);
+    font-size: 0.85rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .project-wrapper__stage {
+    position: relative;
+  }
+
+  .project-wrapper__button {
+    position: absolute;
+    z-index: 2;
+    top: 50%;
+    display: inline-grid;
+    width: 2.8rem;
+    height: 2.8rem;
+    place-items: center;
+    border: 1px solid var(--color-carousel-border);
+    border-radius: 999px;
+    background: var(--color-carousel-control);
+    box-shadow: 0 10px 24px var(--color-carousel-shadow);
+    color: var(--color-text);
+    cursor: pointer;
+    font: inherit;
+    font-weight: 700;
+    transform: translateY(-50%);
+    transition: background-color 160ms ease, transform 160ms ease, opacity 160ms ease;
+  }
+
+  .project-wrapper__button--prev {
+    left: -1.15rem;
+  }
+
+  .project-wrapper__button--next {
+    right: -1.15rem;
+  }
+
+  .project-wrapper__button:not(:disabled):hover,
+  .project-wrapper__button:not(:disabled):focus-visible {
+    background: var(--color-carousel-control-hover);
+    transform: translateY(-50%) scale(1.04);
+  }
+
+  .project-wrapper__button:disabled {
+    cursor: not-allowed;
+    opacity: 0.28;
+  }
+
+  .project-wrapper__viewport {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0;
+    scrollbar-width: none;
+  }
+
+  .project-wrapper__viewport::-webkit-scrollbar {
+    display: none;
+  }
+
+  .project-wrapper__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: var(--project-tile-width);
+    gap: var(--gap);
+  }
+
+  .project-wrapper__track > * {
+    min-width: 0;
+    min-height: 15rem;
+    scroll-snap-align: start;
+    outline: 0;
+    cursor: pointer;
+    transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+  }
+
+  .project-wrapper__track > *:hover,
+  .project-wrapper__track > *:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px var(--color-carousel-shadow);
+  }
+
+  .project-wrapper__track > *:not(.is-active) {
+    opacity: 0.88;
+  }
+
+  .project-wrapper__dots {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+  }
+
+  .project-wrapper__dot {
+    width: 0.62rem;
+    height: 0.62rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-carousel-dot);
+    cursor: pointer;
+    padding: 0;
+    transition: background-color 160ms ease, width 160ms ease;
+  }
+
+  .project-wrapper__dot:hover,
+  .project-wrapper__dot:focus-visible,
+  .project-wrapper__dot.is-active {
+    width: 1.6rem;
+    background: var(--color-carousel-dot-active);
+  }
+
+  @media (max-width: 900px) {
+    .project-wrapper__track {
+      grid-auto-columns: calc((100% - var(--gap)) / 2);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .project-wrapper__header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .project-wrapper__button {
+      width: 2.45rem;
+      height: 2.45rem;
+    }
+
+    .project-wrapper__button--prev {
+      left: -0.55rem;
+    }
+
+    .project-wrapper__button--next {
+      right: -0.55rem;
+    }
+
+    .project-wrapper__track {
+      grid-auto-columns: 88%;
+    }
+  }
+</style>

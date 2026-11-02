@@ -1,0 +1,438 @@
+---
+type TechSkillId =
+  | "react"
+  | "typescript"
+  | "node"
+  | "docker"
+  | "figma"
+  | "kotlin"
+  | "python"
+  | "javascript"
+  | "java"
+  | "typst"
+  | "latex"
+  | "indesign"
+  | "gimp";
+
+interface Props {
+  items: readonly TechSkillId[];
+  class?: string;
+  label?: string;
+}
+
+type TechSkillGroup = "code" | "layout" | "design" | "tools";
+
+type IconPrimitive =
+  | { type: "path"; d: string }
+  | { type: "circle"; cx: number; cy: number; r: number; fill?: boolean }
+  | { type: "ellipse"; cx: number; cy: number; rx: number; ry: number; rotate?: number }
+  | { type: "rect"; x: number; y: number; width: number; height: number; rx?: number };
+
+interface TechSkill {
+  label: string;
+  color: string;
+  group: TechSkillGroup;
+  filled?: boolean;
+  strokeScale?: number;
+}
+
+const skillGroups: { id: TechSkillGroup; label: string }[] = [
+  { id: "code", label: "Code" },
+  { id: "layout", label: "Layout" },
+  { id: "design", label: "Design" },
+  { id: "tools", label: "Tools" },
+];
+
+const { items, class: extraClass = "", label = "Tech skills" } = Astro.props;
+
+const techSkills: Record<TechSkillId, TechSkill> = {
+  react: { label: "React", color: "#61DAFB", group: "code" },
+  typescript: { label: "TypeScript", color: "#3178C6", group: "code" },
+  node: { label: "Node.js", color: "#5FA04E", group: "code" },
+  kotlin: { label: "Kotlin", color: "#7F52FF", group: "code" },
+  python: { label: "Python", color: "#3776AB", group: "code" },
+  javascript: { label: "JavaScript", color: "#F7DF1E", group: "code" },
+  java: { label: "Java", color: "#E76F00", group: "code" },
+  typst: { label: "Typst", color: "#239DAD", group: "layout" },
+  latex: { label: "LaTeX", color: "#008080", group: "layout" },
+  figma: { label: "Figma", color: "#F24E1E", group: "design" },
+  indesign: { label: "InDesign", color: "#FF3366", group: "design", strokeScale: 0.55 },
+  gimp: { label: "Gimp", color: "#5C5CFF", group: "design" },
+  docker: { label: "Docker", color: "#2496ED", group: "tools" },
+};
+
+const techIcons: Record<TechSkillId, IconPrimitive[]> = {
+  react: [
+    { type: "circle", cx: 12, cy: 12, r: 2, fill: true },
+    { type: "ellipse", cx: 12, cy: 12, rx: 9, ry: 3.6 },
+    { type: "ellipse", cx: 12, cy: 12, rx: 9, ry: 3.6, rotate: 60 },
+    { type: "ellipse", cx: 12, cy: 12, rx: 9, ry: 3.6, rotate: 120 },
+  ],
+  typescript: [
+    { type: "rect", x: 3, y: 3, width: 18, height: 18, rx: 2 },
+    { type: "path", d: "M7 9h7" },
+    { type: "path", d: "M10.5 9v8" },
+    { type: "path", d: "M15 16.5c.6.4 1.3.6 2 .6 1.1 0 2-.5 2-1.5 0-.8-.5-1.2-1.7-1.6l-.7-.2c-1-.3-1.5-.8-1.5-1.6 0-1 .8-1.7 2-1.7.8 0 1.4.2 2 .6" },
+  ],
+  node: [
+    { type: "path", d: "M12 2.5 20 7v10l-8 4.5L4 17V7l8-4.5Z" },
+    { type: "path", d: "M9 16V8l6 8V8" },
+  ],
+  docker: [
+    { type: "path", d: "M4 14h16c-.5 3.4-3 5.5-7.3 5.5H9.5C6.5 19.5 4.5 17.6 4 14Z" },
+    { type: "rect", x: 6, y: 10, width: 3, height: 3 },
+    { type: "rect", x: 10, y: 10, width: 3, height: 3 },
+    { type: "rect", x: 14, y: 10, width: 3, height: 3 },
+    { type: "rect", x: 10, y: 6, width: 3, height: 3 },
+    { type: "path", d: "M19 11.5c1.2 0 2-.7 2.5-1.5" },
+  ],
+  figma: [
+    { type: "circle", cx: 9, cy: 6, r: 3 },
+    { type: "circle", cx: 15, cy: 6, r: 3 },
+    { type: "circle", cx: 9, cy: 12, r: 3 },
+    { type: "circle", cx: 15, cy: 12, r: 3 },
+    { type: "circle", cx: 9, cy: 18, r: 3 },
+  ],
+  indesign: [
+    { type: "path", d: "m87.2 61.2v103c0 1.1-0.5 1.6-1.4 1.6h-19.6c-0.9 0-1.3-0.5-1.3-1.6v-103c0-0.9 0.5-1.3 1.4-1.3h19.5c0.6-0.1 1.2 0.3 1.3 1 0.1 0.1 0.1 0.2 0.1 0.3z" },
+    { type: "path", d: "m145 167c-7.4 0.1-14.8-1.4-21.5-4.5-6.3-2.9-11.5-7.7-15.1-13.6-3.7-6.1-5.5-13.7-5.5-22.8-0.1-7.4 1.8-14.7 5.5-21.1 3.8-6.5 9.3-11.9 15.9-15.5 7-3.9 15.4-5.8 25.3-5.8 0.5 0 1.2 0 2.1 0.1s1.9 0.1 3.1 0.2v-31.6c0-0.7 0.3-1.1 1-1.1h20.3c0.5-0.1 0.9 0.3 1 0.7v0.2 95.2c0 1.8 0.1 3.8 0.2 6 0.2 2.1 0.3 4.1 0.4 5.8 0 0.7-0.3 1.3-1 1.6-5.2 2.2-10.7 3.8-16.3 4.8-5 0.9-10.2 1.4-15.4 1.4zm9.8-20v-44c-0.9-0.2-1.8-0.4-2.7-0.5-1.1-0.1-2.2-0.2-3.3-0.2-3.9 0-7.8 0.8-11.3 2.6-3.4 1.7-6.3 4.2-8.5 7.4s-3.3 7.5-3.3 12.7c-0.1 3.5 0.5 7 1.7 10.3 1 2.7 2.5 5.1 4.5 7.1 1.9 1.8 4.2 3.2 6.8 4 2.7 0.9 5.5 1.3 8.3 1.3 1.5 0 2.9-0.1 4.2-0.2 1.3 0.1 2.5-0.1 3.6-0.5z"}
+  ],
+  gimp: [
+    { type: "path", d: "M 24.68 1.69 C 24.71 1.69 24.74 1.69 24.76 1.69 C 24.86 1.7 24.98 1.81 25.02 1.93 C 25.06 2.05 26.69 10.3 24.36 15.05 C 22.04 19.79 16.89 21.23 13.92 21.21 C 8.94 21.28 4.61 19.5 2.62 15.45 C 4.79 15.38 5.5 13.28 5.54 11.54 C 5.55 11 6.39 5.15 6.59 4.9 C 6.64 4.83 6.72 4.86 6.75 4.92 C 7.56 6.19 8.31 6.84 9.4 7.44 C 11.14 8.19 12.27 8.47 14.83 8.01 C 17.4 7.55 21.62 6.03 24.38 1.88 C 24.49 1.74 24.59 1.69 24.68 1.68 Z" },
+  ],
+  kotlin: [
+    { type: "path", d: "M48 48H0V0H48L23.505 23.6475L48 48Z" }
+  ],
+  python: [
+    { type: "path", d: "M12 3c4 0 5 1 5 4v2H9c-2 0-4 1.5-4 4v1" },
+    { type: "path", d: "M12 21c-4 0-5-1-5-4v-2h8c2 0 4-1.5 4-4v-1" },
+    { type: "circle", cx: 9, cy: 6, r: 0.8, fill: true },
+    { type: "circle", cx: 15, cy: 18, r: 0.8, fill: true },
+  ],
+  javascript: [
+    { type: "rect", x: 3, y: 3, width: 18, height: 18, rx: 2 },
+    { type: "path", d: "M9 10v5.2c0 1.3-.7 1.9-1.8 1.9-.7 0-1.2-.2-1.7-.6" },
+    { type: "path", d: "M13.5 16.5c.6.4 1.3.6 2 .6 1.1 0 2-.5 2-1.5 0-.8-.5-1.2-1.7-1.6l-.7-.2c-1-.3-1.5-.8-1.5-1.6 0-1 .8-1.7 2-1.7.8 0 1.4.2 2 .6" },
+  ],
+  java: [
+    { type: "path", d: "M10 18c-3.3.2-5.5-.5-5.5-1.6 0-.8 1.2-1.4 3.1-1.7" },
+    { type: "path", d: "M14 18c3.3-.2 5.5-.9 5.5-2 0-.8-1-1.3-2.7-1.6" },
+    { type: "path", d: "M8 20c2.5.8 6.5.7 9-.2" },
+    { type: "path", d: "M10 13c-1.1-1.2.4-2.1 1.3-3 .9-.9 1-1.8.2-2.8" },
+    { type: "path", d: "M13.5 13c-1.1-1.2.4-2.1 1.3-3 .9-.9 1-1.8.2-2.8" },
+    { type: "path", d: "M12 4c1.2 1.2.1 2.1-.8 3" },
+  ],
+  typst: [
+    { type: "path", d: "m 7.88785,18.1481 c 0,1.1324 0.16248,1.8923 0.48745,2.2797 0.32496,0.3874 0.91581,0.5811 1.7725,0.5811 0.8863,0 2.0237,-0.447 3.4122,-1.341 l 0.8863,1.4751 c -2.5998,2.1754 -4.74159,3.2631 -6.42551,3.2631 -1.68392,0 -3.01334,-0.4023 -3.98824,-1.2069 C 3.05765,22.3648 2.5702,20.9046 2.5702,18.8186 V 7.10728 H 0.35451 L 0,5.45338 2.5702,4.64879 V 2.45849 L 7.88785,0 V 4.91699 L 13.1169,4.51469 12.6294,7.42018 7.88785,7.24138 Z" },
+  ],
+  latex: [
+    { type: "path", d: "m5.46 4.23h-.25c-.1 1.02-.24 2.26-2 2.26h-.81c-.47 0-.49-.07-.49-.4v-5.31c0-.34 0-.48.94-.48h.33v-.3c-.36.03-1.26.03-1.67.03-.39 0-1.17 0-1.51-.03v.3h.23c.77 0 .79.11.79.47v5.25c0 .36-.02.47-.79.47h-.23v.31h5.19z" },
+  ],
+};
+
+function pathBounds(d: string): [number, number, number, number] | null {
+  const tokenRe = /([a-zA-Z])|(-?\d*\.?\d+(?:e[-+]?\d+)?)/g;
+  const tokens: string[] = [];
+  let m: RegExpExecArray | null;
+  while ((m = tokenRe.exec(d))) tokens.push(m[0]);
+
+  let i = 0;
+  const num = () => parseFloat(tokens[i++]);
+  const isCmd = (tok?: string) => tok !== undefined && /^[a-zA-Z]$/.test(tok);
+
+  let x = 0, y = 0, sx = 0, sy = 0;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  const add = (px: number, py: number) => {
+    minX = Math.min(minX, px);
+    maxX = Math.max(maxX, px);
+    minY = Math.min(minY, py);
+    maxY = Math.max(maxY, py);
+  };
+
+  let cmd = "";
+  while (i < tokens.length) {
+    if (isCmd(tokens[i])) {
+      cmd = tokens[i++];
+      if (cmd === "Z" || cmd === "z") {
+        x = sx;
+        y = sy;
+        continue;
+      }
+    }
+    const rel = cmd === cmd.toLowerCase();
+    switch (cmd.toUpperCase()) {
+      case "M": {
+        x = num() + (rel ? x : 0);
+        y = num() + (rel ? y : 0);
+        sx = x;
+        sy = y;
+        add(x, y);
+        cmd = rel ? "l" : "L";
+        break;
+      }
+      case "L": {
+        x = num() + (rel ? x : 0);
+        y = num() + (rel ? y : 0);
+        add(x, y);
+        break;
+      }
+      case "H": {
+        x = num() + (rel ? x : 0);
+        add(x, y);
+        break;
+      }
+      case "V": {
+        y = num() + (rel ? y : 0);
+        add(x, y);
+        break;
+      }
+      case "C": {
+        const c1x = num() + (rel ? x : 0);
+        const c1y = num() + (rel ? y : 0);
+        const c2x = num() + (rel ? x : 0);
+        const c2y = num() + (rel ? y : 0);
+        x = num() + (rel ? x : 0);
+        y = num() + (rel ? y : 0);
+        add(c1x, c1y);
+        add(c2x, c2y);
+        add(x, y);
+        break;
+      }
+      case "S": {
+        const c2x = num() + (rel ? x : 0);
+        const c2y = num() + (rel ? y : 0);
+        x = num() + (rel ? x : 0);
+        y = num() + (rel ? y : 0);
+        add(c2x, c2y);
+        add(x, y);
+        break;
+      }
+      case "Q": {
+        const cx = num() + (rel ? x : 0);
+        const cy = num() + (rel ? y : 0);
+        x = num() + (rel ? x : 0);
+        y = num() + (rel ? y : 0);
+        add(cx, cy);
+        add(x, y);
+        break;
+      }
+      case "T": {
+        x = num() + (rel ? x : 0);
+        y = num() + (rel ? y : 0);
+        add(x, y);
+        break;
+      }
+      case "A": {
+        num();
+        num();
+        num();
+        num();
+        num();
+        x = num() + (rel ? x : 0);
+        y = num() + (rel ? y : 0);
+        add(x, y);
+        break;
+      }
+      default:
+        break;
+    }
+  }
+
+  if (minX === Infinity) return null;
+  return [minX, minY, maxX - minX, maxY - minY];
+}
+
+const TARGET_SIZE = 18;
+const TARGET_STROKE = 1.8;
+
+function iconMetrics(
+  primitives: IconPrimitive[],
+  options: { filled?: boolean; strokeScale?: number } = {},
+) {
+  const { filled = false, strokeScale = 1 } = options;
+  let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+  const add = (px: number, py: number) => {
+    minX = Math.min(minX, px);
+    maxX = Math.max(maxX, px);
+    minY = Math.min(minY, py);
+    maxY = Math.max(maxY, py);
+  };
+
+  for (const p of primitives) {
+    if (p.type === "path") {
+      const b = pathBounds(p.d);
+      if (b) {
+        add(b[0], b[1]);
+        add(b[0] + b[2], b[1] + b[3]);
+      }
+    } else if (p.type === "circle") {
+      add(p.cx - p.r, p.cy - p.r);
+      add(p.cx + p.r, p.cy + p.r);
+    } else if (p.type === "ellipse") {
+      const rx = p.rotate !== undefined ? Math.max(p.rx, p.ry) : p.rx;
+      const ry = p.rotate !== undefined ? Math.max(p.rx, p.ry) : p.ry;
+      add(p.cx - rx, p.cy - ry);
+      add(p.cx + rx, p.cy + ry);
+    } else if (p.type === "rect") {
+      add(p.x, p.y);
+      add(p.x + p.width, p.y + p.height);
+    }
+  }
+
+  const w = maxX - minX;
+  const h = maxY - minY;
+  const scale = TARGET_SIZE / Math.max(w, h);
+  const strokeWidth = filled ? 0 : (TARGET_STROKE / scale) * strokeScale;
+  const pad = filled ? Math.max(w, h) * 0.015 : strokeWidth;
+
+  return {
+    viewBox: `${(minX - pad).toFixed(2)} ${(minY - pad).toFixed(2)} ${(w + 2 * pad).toFixed(2)} ${(h + 2 * pad).toFixed(2)}`,
+    strokeWidth: strokeWidth.toFixed(2),
+  };
+}
+
+const iconMeta = Object.fromEntries(
+  (Object.keys(techIcons) as TechSkillId[]).map((id) => [
+    id,
+    iconMetrics(techIcons[id], {
+      filled: techSkills[id].filled,
+      strokeScale: techSkills[id].strokeScale,
+    }),
+  ]),
+) as Record<TechSkillId, { viewBox: string; strokeWidth: string }>;
+
+const groupedSkills = skillGroups
+  .map((group) => ({
+    ...group,
+    items: items.filter((id) => techSkills[id].group === group.id),
+  }))
+  .filter((group) => group.items.length > 0);
+---
+
+<div class:list={["tech-skills", extraClass]} aria-label={label}>
+  {groupedSkills.map((group) => (
+    <section class="tech-skills__group" aria-labelledby={`tech-skills-${group.id}`}>
+      <h3 class="tech-skills__group-title" id={`tech-skills-${group.id}`}>{group.label}</h3>
+      <ul class="tech-skills__list">
+        {group.items.map((id) => {
+          const skill = techSkills[id];
+          const meta = iconMeta[id];
+
+          return (
+            <li>
+              <span class="tech-skills__pill" style={`--tech-hover-color: ${skill.color}`}>
+                <svg
+                  class="tech-skills__icon"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="18"
+                  height="18"
+                  viewBox={meta.viewBox}
+                  {...(skill.filled
+                    ? { fill: "currentColor", stroke: "none" }
+                    : {
+                        fill: "none",
+                        stroke: "currentColor",
+                        "stroke-width": meta.strokeWidth,
+                        "stroke-linecap": "round",
+                        "stroke-linejoin": "round",
+                      })}
+                  aria-hidden="true"
+                >
+                  {techIcons[id].map((p, idx) => {
+                    if (p.type === "path") return <path d={p.d} />;
+                    if (p.type === "circle")
+                      return (
+                        <circle
+                          cx={p.cx}
+                          cy={p.cy}
+                          r={p.r}
+                          {...(p.fill ? { fill: "currentColor", stroke: "none" } : {})}
+                        />
+                      );
+                    if (p.type === "ellipse")
+                      return (
+                        <ellipse
+                          cx={p.cx}
+                          cy={p.cy}
+                          rx={p.rx}
+                          ry={p.ry}
+                          {...(p.rotate !== undefined ? { transform: `rotate(${p.rotate} ${p.cx} ${p.cy})` } : {})}
+                        />
+                      );
+                    return (
+                      <rect
+                        x={p.x}
+                        y={p.y}
+                        width={p.width}
+                        height={p.height}
+                        {...(p.rx !== undefined ? { rx: p.rx } : {})}
+                      />
+                    );
+                  })}
+                </svg>
+                <span>{skill.label}</span>
+              </span>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+</div>
+
+<style is:global>
+  .tech-skills {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .tech-skills__group-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    margin: 0 0 6px;
+    text-transform: uppercase;
+  }
+
+  .tech-skills .tech-skills__list {
+    align-content: flex-start;
+    display: flex;
+    flex: 1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 8px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tech-skills .tech-skills__pill {
+    align-items: center;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 999px;
+    color: var(--color-text);
+    display: inline-flex;
+    gap: 6px;
+    line-height: 1;
+    min-height: 30px;
+    padding: 6px 10px;
+    white-space: nowrap;
+  }
+
+  .tech-skills .tech-skills__pill:hover {
+    background-color: color-mix(in srgb, var(--tech-hover-color) 18%, #ffffff20);
+    color: var(--tech-hover-color);
+    transition: all 160ms ease;
+  }
+
+  .tech-skills .tech-skills__icon {
+    color: var(--color-text);
+    flex-shrink: 0;
+    transition: color 160ms ease;
+  }
+
+  .tech-skills .tech-skills__pill:hover .tech-skills__icon {
+    color: var(--tech-hover-color);
+  }
+</style>

@@ -1,0 +1,59 @@
+---
+interface Props {
+  label: string;
+  variant: "orange" | "sage" | "olive";
+  href?: string;
+  class?: string;
+}
+
+const { label, variant, href, class: extraClass = "" } = Astro.props;
+const Tag = href ? "a" : "div";
+---
+
+<Tag
+  class:list={[`card card--${variant}`, extraClass]}
+  href={href ?? undefined}
+>
+  <p class="card__label">{label}</p>
+  <slot />
+</Tag>
+<style is:global>
+  .card {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius);
+    padding: 1.2rem 1rem;
+    color: inherit;
+
+    .card ul {
+      margin: 0;
+      padding-left: 1.2rem;
+    }
+    .card ul li {
+      margin-bottom: 0.4rem;
+    }
+  }
+
+  .card--orange {
+    background-color: var(--color-card-orange);
+  }
+
+  .card--sage {
+    background-color: var(--color-card-sage);
+  }
+
+  .card--olive {
+    background-color: var(--color-card-olive);
+  }
+
+  .card a {
+    color: inherit;
+  }
+
+  .card__label {
+    margin: 0 0 10px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #ffffff90;
+  }
+</style>
