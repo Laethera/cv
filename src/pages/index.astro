@@ -64,6 +64,10 @@ const techSkills = [
           </p>
         </Card>
 
+        <figure class="grid-photo mobile-only">
+          <img src="/images/portrait.png" alt="Portrait of Vivian Klein" />
+        </figure>
+
         <Card
           class="grid-projects"
           label="Projects"
@@ -113,7 +117,7 @@ const techSkills = [
           <Socials items={socialLinks} />
         </Card>
 
-        <figure class="grid-photo">
+        <figure class="grid-photo desktop-only">
           <img src="/images/portrait.png" alt="Portrait of Vivian Klein" />
         </figure>
         <figure class="grid-cat">
@@ -179,6 +183,10 @@ const techSkills = [
       grid-template-rows: repeat(6, auto);
       gap: 12px;
       min-height: 520px;
+    }
+
+    .mobile-only {
+      display: none;
     }
 
     .grid-intro {
@@ -291,7 +299,7 @@ const techSkills = [
 
     @media (max-width: 800px) {
       .grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: repeat(10, minmax(0, 1fr));
         grid-template-rows: auto;
         min-height: auto;
       }
@@ -301,9 +309,59 @@ const techSkills = [
       .grid-experience,
       .grid-tech,
       .grid-contact,
-      .grid-photo {
-        grid-column: auto;
+      .grid-photo,
+      .grid-tiles,
+      .grid-cat {
         grid-row: auto;
+      }
+
+      .grid-intro {
+        grid-column: 1 / 8;
+      }
+
+      .grid-photo {
+        grid-column: 8 / -1;
+      }
+
+      .grid-projects {
+        grid-column: 1 / 6;
+      }
+
+      .grid-tiles {
+        grid-column: 6 / -1;
+      }
+
+      .grid-contact{
+        grid-column: 1 / 8;
+      }
+
+      .grid-cat {
+        grid-column: 8 / -1;
+        max-height: none;
+        min-height: 0;
+        position: relative;
+      }
+
+      .grid-cat img {
+        bottom: 0;
+        height: auto;
+        max-height: calc(100% - 1rem);
+        max-width: calc(100% - 2rem);
+        position: absolute;
+        right: 1rem;
+      }
+
+      .grid-experience,
+      .grid-tech {
+        grid-column: 1 / -1;
+      }
+
+      .desktop-only {
+        display: none;
+      }
+
+      .mobile-only {
+        display: block;
       }
 
       .grid-photo {
