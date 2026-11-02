@@ -1,10 +1,4 @@
 ---
-const navItems = [
-  { label: "Home", href: "#intro" },
-  { label: "Projects", href: "#projects" },
-];
-
-const currentPath = Astro.url.pathname;
 ---
 
 <header class="header">
@@ -15,24 +9,34 @@ const currentPath = Astro.url.pathname;
       <span>Klein</span>
     </span>
   </div>
-  <nav class="header__nav" aria-label="Main">
-    {navItems.map((item) => (
-      <a
-        class:list={[
-          "header__link",
-          {
-            "header__link--active": item.href === "/"
-              ? currentPath === item.href
-              : currentPath.startsWith(item.href),
-          },
-        ]}
-        href={item.href}
-      >
-        {item.label}
-      </a>
-    ))}
-  </nav>
+  <nav class="header__nav" aria-label="Main"></nav>
 </header>
+
+<script>
+  const nav = document.querySelector<HTMLElement>(".header__nav");
+
+  if (nav) {
+    document.querySelectorAll<HTMLHeadingElement>("h1").forEach((heading) => {
+      let id = heading.id;
+      if (!id) {
+        id =
+          heading.textContent
+            ?.trim()
+            .toLowerCase()
+            .replace(/\s+/g, "-")
+            .replace(/[^a-z0-9-]/g, "") ?? "";
+        if (id) heading.id = id;
+      }
+      if (!id) return;
+
+      const link = document.createElement("a");
+      link.className = "header__link";
+      link.href = `#${id}`;
+      link.textContent = heading.textContent?.trim() || id;
+      nav.appendChild(link);
+    });
+  }
+</script>
 <style is:global>
   .header {
     display: flex;
@@ -78,8 +82,6 @@ const currentPath = Astro.url.pathname;
   }
 
   .header__link {
-    background-color: rgba(255, 255, 255, 0.1);
-    border-radius: 5px;
     color: var(--color-text);
     font-size: 1rem;
     padding: 6px 12px;

@@ -1,6 +1,5 @@
 ---
 import Base from "../layouts/Base.astro";
-import Header from "../components/Header.astro";
 import Card from "../components/Card.astro";
 import LinkArrow from "../components/LinkArrow.astro";
 import ProjectWrapper from "../components/ProjectWrapper.astro";
@@ -39,7 +38,6 @@ const techSkills = [
 
 <Base title="Vivian Klein">
   <div class="container">
-    <Header />
     <main>
       <h1 id="intro">#intro</h1>
       <div class="grid">
@@ -155,13 +153,13 @@ const techSkills = [
       </Card>
       <h1 id="projects">#projects</h1>
       <ProjectWrapper maxVisible={2}>
-        <Card label="Water Intake Tracker" variant="orange" href="/projects/moodboard-lab">
+        <Card label="Water Intake Tracker" variant="orange" href="/projects/aquachronicle">
           <h2>AquaChronicle</h2>
           <figure class="project-image" style="background-color: #5b483e;">
             <img src="/images/aquachronicle.png" />
           </figure>
           <p>
-            A React Native app that helps users track their daily water intake. The app allows adding containers to track progress within a bottle.
+            A React Native app that helps users track their daily water intake. The app allows adding containers to track progress within a bottle, so that users have a better understanding of their hydration habits.
           </p>
         </Card>
       </ProjectWrapper>
