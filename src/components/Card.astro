@@ -24,14 +24,24 @@ const Tag = href ? "a" : "div";
     border-radius: var(--radius);
     padding: 1.2rem 1rem;
     color: inherit;
+  }
 
-    .card ul {
-      margin: 0;
-      padding-left: 1.2rem;
-    }
-    .card ul li {
-      margin-bottom: 0.4rem;
-    }
+  .card ul {
+    margin: 0;
+    padding-left: .5rem;
+    list-style: none;
+  }
+  .card ul li {
+    margin-bottom: 0.4rem;
+  }
+  
+  .bullet li::before{
+    content: url(/images/bulletpoint.svg);
+    display: inline-block;
+    width: 11px;
+    margin-right: 4px;
+    margin-bottom: 6px;
+    vertical-align: middle;
   }
 
   .card--orange {
