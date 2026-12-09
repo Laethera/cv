@@ -34,6 +34,10 @@ const techSkills = [
   "typst",
   "latex",
 ] as const;
+
+const base = import.meta.env.BASE_URL.endsWith("/")
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
 ---
 
 <Base title="Vivian Klein">
@@ -65,14 +69,14 @@ const techSkills = [
         </Card>
 
         <figure class="grid-photo mobile-only">
-          <img src="/images/portrait.png" alt="Portrait of Vivian Klein" />
+          <img src={`${base}images/portrait.png`} alt="Portrait of Vivian Klein" />
         </figure>
 
         <Card
           class="grid-projects"
           label="Projects"
           variant="olive"
-          href="/projects"
+          href={`${base}projects`}
         >
           <div class="projects-row">
             <p class="underline">
@@ -82,7 +86,7 @@ const techSkills = [
           </div>
         </Card>
         <figure class="grid-tiles">
-          <img src="/images/tile.png" />
+          <img src={`${base}images/tile.png`} />
         </figure>
         <Card
           class="grid-experience"
@@ -118,10 +122,10 @@ const techSkills = [
         </Card>
 
         <figure class="grid-photo desktop-only">
-          <img src="/images/portrait.png" alt="Portrait of Vivian Klein" />
+          <img src={`${base}images/portrait.png`} alt="Portrait of Vivian Klein" />
         </figure>
         <figure class="grid-cat">
-          <img src="/images/placeholderCat.png" />
+          <img src={`${base}images/placeholderCat.png`} />
         </figure>
       </div>
       <h1 id="experience">#experience</h1>
@@ -157,10 +161,10 @@ const techSkills = [
       </Card>
       <h1 id="projects">#projects</h1>
       <ProjectWrapper maxVisible={2}>
-        <Card label="Water Intake Tracker" variant="orange" href="/projects/aquachronicle">
+        <Card label="Water Intake Tracker" variant="orange" href={`${base}projects/aquachronicle`}>
           <h2>AquaChronicle</h2>
           <figure class="project-image" style="background-color: #5b483e;">
-            <img src="/images/aquachronicle.png" />
+            <img src={`${base}images/aquachronicle.png`} />
           </figure>
           <p>
             A React Native app that helps users track their daily water intake. The app allows adding containers to track progress within a bottle, so that users have a better understanding of their hydration habits.

@@ -8,11 +8,16 @@ interface Props {
 
 const { label, variant, href, class: extraClass = "" } = Astro.props;
 const Tag = href ? "a" : "div";
+const base = import.meta.env.BASE_URL.endsWith("/")
+  ? import.meta.env.BASE_URL
+  : `${import.meta.env.BASE_URL}/`;
+const bulletUrl = `${base}images/bulletpoint.svg`;
 ---
 
 <Tag
   class:list={[`card card--${variant}`, extraClass]}
   href={href ?? undefined}
+  style={`--bullet-url: url(${bulletUrl})`}
 >
   <p class="card__label">{label}</p>
   <slot />
@@ -36,7 +41,7 @@ const Tag = href ? "a" : "div";
   }
   
   .bullet li::before{
-    content: url(/images/bulletpoint.svg);
+    content: var(--bullet-url);
     display: inline-block;
     width: 11px;
     margin-right: 4px;

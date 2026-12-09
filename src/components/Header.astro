@@ -1,10 +1,15 @@
 ---
+interface Props {
+  base: string;
+}
+
+const { base } = Astro.props;
 ---
 
 <header class="header">
   <div class="header__identity">
-    <img class="header__avatar" src="/images/avatar.png" alt="Vivian Klein" width="36" height="36" />
-    <img class="header__name" src="/images/name.svg" alt="Vivian Klein" />
+    <img class="header__avatar" src={`${base}images/avatar.png`} alt="Vivian Klein" width="36" height="36" />
+    <img class="header__name" src={`${base}images/name.svg`} alt="Vivian Klein" />
   </div>
   <nav class="header__nav" aria-label="Main"></nav>
 </header>
