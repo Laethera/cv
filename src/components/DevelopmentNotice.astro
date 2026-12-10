@@ -1,0 +1,69 @@
+---
+interface Props {}
+---
+
+<div class="dev-notice" id="dev-notice">
+  <div class="dev-notice__content">
+    <h2>⚠️ Development Notice</h2>
+    <p>This site is still in development.</p>
+    <ul>
+      <li>Not yet optimized for mobile devices</li>
+      <li>Project list is incomplete</li>
+      <li>Features may still break</li>
+    </ul>
+    <p>Please feel free to look around regardless! i firmly believe it's still a nice site :)</p>
+    <button class="dev-notice__close" aria-label="Close notice">I understand that and still want to check it out</button>
+  </div>
+</div>
+
+<script>
+  const notice = document.getElementById('dev-notice');
+  const closeBtn = notice?.querySelector('.dev-notice__close');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      notice?.remove();
+    });
+  }
+</script>
+
+<style is:global>
+  .dev-notice {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+  .dev-notice__content {
+    background: var(--color-bg);
+    color: var(--color-text);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    max-width: 90%;
+    box-shadow: 0 4px 12px var(--color-carousel-shadow);
+  }
+  .dev-notice__content h2 {
+    margin-top: 0;
+    font-size: 1.2rem;
+    color: var(--color-header);
+  }
+  .dev-notice__content ul {
+    list-style: disc inside;
+    margin: 0.5rem 0 1rem 0;
+    padding-left: 0;
+  }
+  .dev-notice__close {
+    background: var(--color-header);
+    color: var(--color-bg);
+    border: none;
+    border-radius: 0.4rem;
+    padding: 0.2rem 0.6rem;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+  .dev-notice__close:hover {
+    background: var(--color-card-orange);
+  }
+</style>
